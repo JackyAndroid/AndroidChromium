@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KTMOC NEXUS v4.1</title>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root { --g: #0f0; --a: #0ff; --r: #f00; --y: #ff0; --m: #f0f; --bg: #000; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--bg); color: var(--g); font-family: 'VT323', monospace; height: 100vh; display: flex; flex-direction: column; overflow: hidden; animation: flk 0.15s infinite; }
+        @keyframes flk { 0%, 100% { opacity: 1; } 50% { opacity: 0.99; } }
+        .hdr { background: #001a00; border-bottom: 1px solid var(--g); padding: 6px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; letter-spacing: 2px; text-shadow: 0 0 10px var(--g); z-index: 100; }
+        .mn { flex: 1; display: grid; grid-template-columns: 1fr 1fr 280px; gap: 0; overflow: hidden; }
+        .pn { display: flex; flex-direction: column; border-right: 1px solid rgba(0, 255, 0, 0.3); overflow: hidden; }
+        .pn-hd { padding: 4px 8px; background: #001a00; border-bottom: 1px solid #030; font-size: 10px; letter-spacing: 1px; }
+        .pn-bd { flex: 1; overflow-y: auto; padding: 6px; font-size: 10px; }
+        #cv { width: 100%; height: 100%; display: block; background: #000; }
+        .cht { display: flex; flex-direction: column; gap: 0; overflow: hidden; }
+        .cht-log { flex: 1; overflow-y: auto; padding: 6px; font-size: 9px; line-height: 1.6; background: #000a00; }
+        .cht-msg { margin-bottom: 4px; padding: 2px 0; border-bottom: 1px solid rgba(0, 255, 0, 0.05); }
+        .cht-usr { color: var(--a); font-weight: bold; }
+        .cht-ai { color: var(--g); }
+        .cht-inp-box { display: flex; gap: 2px; padding: 6px; background: #001a00; border-top: 1px solid rgba(0, 255, 0, 0.3); }
+        #cht-in { flex: 1; background: #000; border: 1px solid var(--g); color: var(--g); padding: 4px; font-family: inherit; font-size: 10px; resize: none; height: 35px; }
+        #cht-in:focus { outline: none; border-color: var(--a); box-shadow: 0 0 6px rgba(0, 255, 255, 0.3); }
+        .sb { display: flex; flex-direction: column; overflow: hidden; }
+        .sb-pn { flex: 1; padding: 6px; overflow-y: auto; border-bottom: 1px solid rgba(0, 255, 0, 0.3); }
+        .sb-pn h4 { font-size: 10px; color: var(--a); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 1px; }
+        .bn { background: #001a00; border: 1px solid var(--g); color: var(--g); padding: 4px 6px; font-family: inherit; font-size: 10px; cursor: pointer; width: 100%; text-align: left; margin-bottom: 2px; transition: all 0.1s; }
+        .bn:hover { background: #003300; box-shadow: 0 0 6px rgba(0, 255, 0, 0.3); }
+        .bn.ac { border-color: var(--a); color: var(--a); background: #001a1a; }
+        .bn.dn { border-color: var(--r); color: var(--r); background: #1a0000; }
+        .inp { background: #000; border: 1px solid var(--g); color: var(--g); padding: 3px 4px; font-family: inherit; font-size: 9px; width: 100%; margin-bottom: 3px; }
+        .inp:focus { outline: none; border-color: var(--a); }
+        .txt-out { background: #000a00; border: 1px solid var(--g); color: var(--g); padding: 4px; font-family: inherit; font-size: 9px; line-height: 1.4; overflow-y: auto; max-height: 120px; }
+        .log { font-size: 9px; line-height: 1.4; margin-top: 4px; }
+        .log-l { margin-bottom: 1px; padding: 1px 0; border-bottom: 1px solid rgba(0, 255, 0, 0.05); }
+        .t { color: #060; margin-right: 3px; font-size: 8px; }
+        .ok { color: var(--g); }
+        .er { color: var(--r); }
+        .wr { color: var(--y); }
+        .sy { color: var(--a); }
+        .ml { color: var(--m); }
+        .ts { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #000; border: 2px solid var(--g); padding: 12px 20px; font-size: 13px; z-index: 999; text-shadow: 0 0 10px var(--g); opacity: 0; transition: opacity 0.2s; letter-spacing: 1px; border-radius: 2px; }
+        .ts.show { opacity: 1; }
+        .ts.er { border-color: var(--r); text-shadow: 0 0 10px var(--r); color: var(--r); }
+        @media (max-width: 1024px) { .mn { grid-template-columns: 1fr 1fr; } .sb { display: none; } }
+    </style>
+</head>
+<body>
+    <div class="hdr">
+        <div><span style="color:var(--a)">◆</span> KTMOC NEXUS v4.1 <span style="font-size:8px;color:#060;">// F-Droid + I2P Ready</span></div>
+        <div style="font-size:11px;"><span id="st">OFFLINE</span></div>
+    </div>
+    <div class="mn">
+        <div class="pn">
+            <div class="pn-hd">▸ DISPLAY</div>
+            <div class="pn-bd"><canvas id="cv"></canvas></div>
+        </div>
+        <div class="cht">
+            <div class="pn-hd">▸ NEXUS CHAT</div>
+            <div class="cht-log" id="cht-log"></div>
+            <div class="cht-inp-box">
+                <textarea id="cht-in" placeholder="Type command or text..."></textarea>
+                <button class="bn ac" onclick="sendChat()" style="width:50px;margin-bottom:0;">SEND</button>
+            </div>
+        </div>
+        <div class="sb">
+            <div class="sb-pn">
+                <h4>▸ Control</h4>
+                <button class="bn ac" onclick="parseText()">Parse Text</button>
+                <button class="bn" onclick="detectFile()">Detect Type</button>
+                <button class="bn wr" onclick="genShim()">Gen Shim</button>
+                <button class="bn dn" onclick="clrAll()">Clear</button>
+                <button class="bn" onclick="checkVersion()">Check Version</button>
+                <button class="bn" onclick="syncI2P()">Sync I2P</button>
+                <div style="font-size:9px;margin-top:6px;padding:4px;background:#001a00;border:1px solid #030;">
+                    <div><span>Mode:</span><span id="md" style="float:right;color:var(--a);">--</span></div>
+                    <div><span>Views:</span><span id="vc" style="float:right;color:var(--a);">0</span></div>
+                    <div><span>Version:</span><span id="ver" style="float:right;color:var(--y);">checking...</span></div>
+                </div>
+                <h4 style="margin-top:8px;">▸ Text I/O</h4>
+                <textarea class="inp" id="txt-in" placeholder="Paste text, JSON, CSV, or raw data..."></textarea>
+                <div class="txt-out" id="txt-out" placeholder="Output here..."></div>
+            </div>
+            <div class="sb-pn" style="flex:0 0 auto;border-bottom:none;">
+                <h4>▸ Views (<span id="vl">0</span>)</h4>
+                <div id="vlist" style="font-size:9px;max-height:100px;overflow-y:auto;"></div>
+            </div>
+            <div class="log" id="lg"></div>
+        </div>
+    </div>
+    <div class="ts" id="ts"></div>
+
+    <script>
+        const K = { gm: '', bank: JSON.parse(localStorage.getItem('K_BANK') || '{"scans":[],"views":{}}') };
+        const S = { mode: 'chat', txt: '', views: {}, active: null, msgs: [] };
+        const $ = id => document.getElementById(id);
+        const ctx = $('cv').getContext('2d');
+
+        function L(m, c = 'ok') {
+            const t = new Date().toTimeString().slice(0, 5);
+            const d = document.createElement('div');
+            d.className = 'log-l';
+            d.innerHTML = `<span class="t">[${t}]</span><span class="${c}">${m}</span>`;
+            $('lg').appendChild(d);
+            $('lg').scrollTop = $('lg').scrollHeight;
+            while ($('lg').children.length > 200) $('lg').removeChild($('lg').firstChild);
+        }
+
+        function toast(m, cls = '') {
+            $('ts').textContent = m;
+            $('ts').className = 'ts ' + cls + ' show';
+            setTimeout(() => $('ts').classList.remove('show'), 1800);
+        }
+
+        async function sendChat() {
+            const msg = $('cht-in').value.trim();
+            if (!msg) return;
+            $('cht-in').value = '';
+
+            const uMsg = document.createElement('div');
+            uMsg.className = 'cht-msg';
+            uMsg.innerHTML = `<span class="cht-usr">YOU:</span> ${msg}`;
+            $('cht-log').appendChild(uMsg);
+
+            if (msg.startsWith('/')) {
+                await handleCommand(msg);
+            } else {
+                if (typeof AndroidInterface !== 'undefined') {
+                    AndroidInterface.log('Sending to AI: ' + msg, 'info');
+                }
+                const aMsg = document.createElement('div');
+                aMsg.className = 'cht-msg';
+                aMsg.innerHTML = `<span class="cht-ai">AI:</span> Processing...`;
+                $('cht-log').appendChild(aMsg);
+            }
+            $('cht-log').scrollTop = $('cht-log').scrollHeight;
+        }
+
+        async function handleCommand(cmd) {
+            if (cmd === '/help') {
+                const msg = document.createElement('div');
+                msg.className = 'cht-msg';
+                msg.innerHTML = `<span class="cht-ai">HELP:</span><br>/help /parse /detect /clear /shim`;
+                $('cht-log').appendChild(msg);
+            } else if (cmd === '/parse') {
+                parseText();
+            } else if (cmd === '/detect') {
+                detectFile();
+            } else if (cmd === '/clear') {
+                clrAll();
+            }
+            $('cht-log').scrollTop = $('cht-log').scrollHeight;
+        }
+
+        function parseText() {
+            const txt = $('txt-in').value;
+            if (!txt) { L('Empty input', 'wr'); return; }
+            if (typeof AndroidInterface !== 'undefined') {
+                const result = AndroidInterface.parseText(txt);
+                const data = JSON.parse(result);
+                $('md').textContent = data.type;
+                L('Parsed as ' + data.type + ': ' + data.length + ' chars', 'ok');
+                toast('✅ PARSED: ' + data.type);
+            }
+        }
+
+        function detectFile() {
+            const txt = $('txt-in').value;
+            if (!txt) { L('No input', 'wr'); return; }
+            let type = 'text';
+            if (txt.trim()[0] === '{' || txt.trim()[0] === '[') type = 'json';
+            else if (txt.includes(',') && txt.includes('\n')) type = 'csv';
+            $('md').textContent = type;
+            L('Detected: ' + type, 'sy');
+            toast('📋 Type: ' + type.toUpperCase());
+        }
+
+        function genShim() {
+            const txt = $('txt-in').value;
+            if (!txt) { L('No input', 'wr'); return; }
+            L('Generating shim...', 'ml');
+            if (typeof AndroidInterface !== 'undefined') {
+                const result = AndroidInterface.generateShim('custom', txt);
+                $('txt-out').innerHTML = '<code>' + result.substring(0, 300) + '</code>';
+                toast('🧬 SHIM CREATED');
+            }
+        }
+
+        function clrAll() {
+            $('txt-in').value = '';
+            $('txt-out').innerHTML = '';
+            $('cht-log').innerHTML = '';
+            $('md').textContent = 'chat';
+            S.views = {};
+            renderViewList();
+            L('All cleared', 'wr');
+            toast('🗑 CLEARED');
+        }
+
+        function renderViewList() {
+            const vl = Object.keys(S.views);
+            $('vl').textContent = vl.length;
+            $('vc').textContent = vl.length;
+            $('vlist').innerHTML = vl.length === 0 ? '<div style="color:#030;">No views</div>' :
+                vl.map((name, i) => `<div style="padding:2px;cursor:pointer;border:1px solid #030;margin:1px;background:#001a00;">${i + 1}. ${name.substring(0, 20)}</div>`).join('');
+        }
+
+        function checkVersion() {
+            if (typeof AndroidBridge !== 'undefined') {
+                const versionInfo = AndroidBridge.getVersionInfo();
+                const info = JSON.parse(versionInfo);
+                $('ver').textContent = info.versionName + ' (' + info.versionCode + ')';
+                L('Version: ' + info.versionName, 'sy');
+                
+                // Force update check
+                const updateResult = AndroidBridge.forceUpdateCheck();
+                const update = JSON.parse(updateResult);
+                if (update.success) {
+                    L('Latest version checked from GitHub', 'ok');
+                    if (update.isCritical) {
+                        toast('🚨 CRITICAL UPDATE AVAILABLE', 'er');
+                    }
+                }
+            } else {
+                L('Android bridge not available', 'wr');
+            }
+        }
+
+        function syncI2P() {
+            if (typeof AndroidBridge !== 'undefined') {
+                L('Triggering I2P sync...', 'sy');
+                const result = AndroidBridge.triggerI2pSync();
+                const res = JSON.parse(result);
+                if (res.success) {
+                    L('I2P sync completed', 'ok');
+                    toast('✅ I2P SYNCED');
+                } else {
+                    L('I2P sync failed: ' + res.error, 'er');
+                    toast('❌ SYNC FAILED', 'er');
+                }
+            } else {
+                L('Android bridge not available', 'wr');
+            }
+        }
+
+        function resizeCanvas() {
+            const r = $('cv').parentElement.getBoundingClientRect();
+            $('cv').width = r.width;
+            $('cv').height = r.height;
+        }
+
+        function init() {
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); sendChat(); }
+                if (e.key === 'Escape') { e.preventDefault(); clrAll(); }
+            });
+            renderViewList();
+            L('KTMOC NEXUS v4.1 ready', 'ml');
+            $('st').textContent = 'READY';
+            toast('🚀 NEXUS INITIALIZED');
+
+            const wMsg = document.createElement('div');
+            wMsg.className = 'cht-msg';
+            wMsg.innerHTML = `<span class="cht-ai">SYSTEM:</span> Welcome to NEXUS. F-Droid + I2P integration enabled. Use /help for commands.`;
+            $('cht-log').appendChild(wMsg);
+            
+            // Check version on load
+            setTimeout(checkVersion, 1000);
+        }
+
+        init();
+    </script>
+</body>
+</html>
